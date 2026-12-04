@@ -88,6 +88,16 @@ export function pickQuestions(total = DEFAULT_QUESTIONS) {
   return [...shuffle(QUESTION_POOL).slice(0, count - 1), FINAL_QUESTION];
 }
 
+/** Identifiant des questions de relance écrites par Gemini (api/question.js). */
+export const FOLLOW_UP = 'followUp';
+
+/**
+ * Gemini interroge : les questions 2, 4 (et 6) sont des relances sur la réponse
+ * précédente. La première et la dernière (« êtes-vous une IA ? ») restent prévues.
+ * Si Gemini ne répond pas à temps, la question prévue à cette place est posée.
+ */
+export const isFollowUpSlot = (index, total) => index % 2 === 1 && index < total - 1;
+
 /* ------------------------------------------------------------------ */
 /* Analyse d'une réponse                                                */
 /* ------------------------------------------------------------------ */
@@ -248,6 +258,7 @@ export function buildVerdict(answers, { early = false } = {}) {
     answered: n,
     early,
     avgResponseMs,
+    followUps: answers.filter((a) => a.qid === FOLLOW_UP).length,
     caseId: String(Date.now()).slice(-5),
   };
 }

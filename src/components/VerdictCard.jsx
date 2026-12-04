@@ -130,6 +130,27 @@ export default function VerdictCard({ t, verdict, onRestart, onClose }) {
           <p>{reasoning}</p>
         </section>
 
+        <section className="verdict__section verdict__section--ai">
+          <h3>{t('verdict.ai.title')}</h3>
+          {verdict.jev ? (
+            <>
+              <p>{t(/jev/i.test(verdict.jev.model) ? 'verdict.ai.jev' : 'verdict.ai.backup', { model: verdict.jev.model })}</p>
+              <ol className="ai-scores">
+                {verdict.jev.scores.map((p, i) => (
+                  <li key={i} className={p >= 0.5 ? 'ai-scores--ai' : 'ai-scores--human'}>
+                    <span>{t('verdict.ai.answer', { n: i + 1 })}</span>
+                    <strong>{Math.round(p * 100)} %</strong>
+                  </li>
+                ))}
+              </ol>
+              <p className="muted">{t('verdict.ai.mix')}</p>
+            </>
+          ) : (
+            <p className="muted">{t('verdict.ai.offline')}</p>
+          )}
+          {verdict.followUps > 0 && <p>{t('verdict.ai.followUps', { n: verdict.followUps })}</p>}
+        </section>
+
         <aside className="verdict__limits">
           <strong>{t('verdict.limits')}</strong>
           <p>{t('verdict.limitsText')}</p>

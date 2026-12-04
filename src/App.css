@@ -1424,6 +1424,59 @@ button:disabled {
   margin-top: 14px;
 }
 
+.verdict__section--ai {
+  margin-top: 14px;
+}
+
+.verdict__section--ai p {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.verdict__section--ai p.muted {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ai-scores {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ai-scores li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.ai-scores li span {
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.ai-scores--ai {
+  background: var(--coral-50);
+  color: var(--coral-600);
+}
+
+.ai-scores--human {
+  background: var(--cyan-50);
+  color: var(--cyan-700);
+}
+
+.question-label--ai {
+  color: var(--cyan-700);
+  background: var(--cyan-50);
+}
+
 .verdict__section--reasoning p {
   margin: 6px 0 0;
   font-size: 0.9rem;

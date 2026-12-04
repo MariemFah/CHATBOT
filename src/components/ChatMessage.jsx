@@ -35,7 +35,7 @@ export default function ChatMessage({ message, t, lang }) {
   }
 
   const isQuestion = message.kind === 'question';
-  const text = isQuestion ? t(`questions.${message.qid}`) : t(message.key, message.params);
+  const text = isQuestion ? message.text || t(`questions.${message.qid}`) : t(message.key, message.params);
 
   return (
     <div className="msg msg--detective">
@@ -46,7 +46,10 @@ export default function ChatMessage({ message, t, lang }) {
           <time>{time}</time>
         </div>
         {isQuestion && (
-          <span className="question-label">{t('chat.questionLabel', { n: message.index + 1, total: message.total })}</span>
+          <span className={`question-label${message.generatedBy ? ' question-label--ai' : ''}`}>
+            {t('chat.questionLabel', { n: message.index + 1, total: message.total })}
+            {message.generatedBy && ` · ${t('chat.followUpTag')}`}
+          </span>
         )}
         <div className={`bubble ${isQuestion ? 'bubble--question' : 'bubble--detective'}`}>{text}</div>
       </div>

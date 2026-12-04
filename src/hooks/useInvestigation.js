@@ -4,10 +4,12 @@ import {
   aggregateClues,
   analyzeAnswer,
   computeSuspicion,
+  FOLLOW_UP,
+  isFollowUpSlot,
   pickComment,
   pickQuestions,
 } from '../logic/detectiveEngine.js';
-import { requestVerdict } from '../services/detectiveService.js';
+import { requestFollowUp, requestVerdict } from '../services/detectiveService.js';
 
 let counter = 0;
 const nextId = () => `msg-${Date.now()}-${counter++}`;
@@ -31,6 +33,7 @@ export function useInvestigation(lang) {
   const gameId = useRef(0);
   const askedAt = useRef(0);
   const questionsRef = useRef([]);
+  const followUpsRef = useRef([]); // relances écrites par Gemini, par position
   const answersRef = useRef([]);
   const totalRef = useRef(DEFAULT_QUESTIONS);
   const statusRef = useRef('thinking');
@@ -60,11 +63,14 @@ export function useInvestigation(lang) {
   }, []);
 
   const askQuestion = useCallback(
-    (index) => {
+    (index, followUp = null) => {
+      followUpsRef.current[index] = followUp;
       push({
         role: 'detective',
         kind: 'question',
-        qid: questionsRef.current[index],
+        qid: followUp ? FOLLOW_UP : questionsRef.current[index],
+        text: followUp ? followUp.question : undefined,
+        generatedBy: followUp ? followUp.model : undefined,
         index,
         total: totalRef.current,
       });
@@ -102,6 +108,7 @@ export function useInvestigation(lang) {
       finishedRef.current = false;
       totalRef.current = count;
       questionsRef.current = pickQuestions(count);
+      followUpsRef.current = [];
       answersRef.current = [];
       setAnswers([]);
       setVerdict(null);
@@ -131,8 +138,10 @@ export function useInvestigation(lang) {
 
       const index = answersRef.current.length;
       const responseTimeMs = Date.now() - askedAt.current;
+      const askedFollowUp = followUpsRef.current[index];
       const answer = {
-        qid: questionsRef.current[index],
+        qid: askedFollowUp ? FOLLOW_UP : questionsRef.current[index],
+        ...(askedFollowUp && { question: askedFollowUp.question }),
         text,
         responseTimeMs,
         pasted: Boolean(meta.pasted),
@@ -148,12 +157,25 @@ export function useInvestigation(lang) {
       push({ role: 'visitor', kind: 'answer', text, meta: { pasted: answer.pasted, responseTimeMs } });
       updateStatus('thinking');
 
+      // Gemini interroge : la relance se prépare pendant que le détective commente.
+      const next = answersRef.current.length;
+      const token = gameId.current;
+      const nextFollowUp =
+        next < totalRef.current && isFollowUpSlot(next, totalRef.current)
+          ? requestFollowUp(answersRef.current, { lang: langRef.current })
+          : null;
+
       later(() => {
         const comment = pickComment(answer.analysis);
         push({ role: 'detective', kind: 'text', key: `comments.${comment.id}`, params: { variant: comment.variant } });
 
         if (answersRef.current.length >= totalRef.current) finish(false);
-        else later(() => askQuestion(answersRef.current.length), 650 + Math.random() * 500);
+        else
+          later(async () => {
+            const generated = nextFollowUp ? await nextFollowUp : null;
+            if (token !== gameId.current || finishedRef.current) return; // partie relancée ou quittée
+            askQuestion(next, generated);
+          }, 650 + Math.random() * 500);
       }, thinkDelay());
 
       return true;

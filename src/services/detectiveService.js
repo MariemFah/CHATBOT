@@ -2,18 +2,23 @@
  * detectiveService.js — couche d'accès aux données.
  *
  * 1. Analyse locale (detectiveEngine) : toujours calculée, elle sert aussi de secours.
- * 2. Modèle Jev (TypeSafe) : une fois le site sur Vercel avec la variable TYPESAFE_API_KEY,
- *    la fonction serveur /api/verdict (dossier api/) demande à Jev, pour chaque réponse,
- *    la probabilité qu'elle ait été écrite par une IA.
- *    Suspicion finale = 60 % Jev + 40 % analyse locale.
- * 3. Si Jev n'est pas configuré ou ne répond pas, seule l'analyse locale est utilisée.
+ * 2. Jev décide : la fonction serveur /api/verdict (dossier api/) demande au modèle de
+ *    décision Jev (TypeSafe AI), pour chaque réponse, la probabilité qu'elle ait été
+ *    écrite par une IA. Suspicion finale = 60 % Jev + 40 % analyse locale.
+ *    Si Jev échoue, un juge de secours (Gemini) prend le relais ; si tout échoue,
+ *    seule l'analyse locale est utilisée.
+ * 3. Gemini interroge : /api/question écrit les questions de relance (requestFollowUp).
  *
  * VITE_API_URL (facultatif) : adresse d'un autre serveur qui expose POST /api/verdict.
  * Sans elle, le site appelle sa propre fonction /api/verdict (même adresse que le site).
  *
  * Contrat de /api/verdict :
  *   requête : { lang, early, answers: [{ qid, question, text, responseTimeMs, pasted, pastedChars, keystrokes, backspaces }] }
- *   réponse : { scores: [probabilité IA de 0 à 1 pour chaque réponse], model: 'jev-...' }
+ *   réponse : { scores: [probabilité IA de 0 à 1 pour chaque réponse], model: 'typesafe-ai/jev' }
+ *
+ * Contrat de /api/question :
+ *   requête : { lang, history: [{ question, text }] }
+ *   réponse : { question: 'texte de la relance', model: 'google/gemini-2.5-flash-lite' }
  */
 import { AI_THRESHOLD, HUMAN_THRESHOLD, buildVerdict } from '../logic/detectiveEngine.js';
 import { translate } from '../i18n/translations.js';
@@ -75,7 +80,7 @@ export async function requestVerdict(answers, { early = false, lang = 'fr' } = {
   try {
     const payload = answers.map(({ analysis, ...rest }) => ({
       ...rest,
-      question: translate(lang, `questions.${rest.qid}`),
+      question: rest.question || translate(lang, `questions.${rest.qid}`),
     }));
     const remote = await post('/api/verdict', { lang, early, answers: payload });
     const valid =
@@ -88,5 +93,27 @@ export async function requestVerdict(answers, { early = false, lang = 'fr' } = {
     // Sans serveur configuré (VITE_API_URL), l'absence de Jev est normale : pas de message.
     if (isBackendEnabled) console.warn('[chatboot] backend indisponible, analyse locale utilisée :', error);
     return { result: local, fallback: isBackendEnabled };
+  }
+}
+
+/**
+ * Gemini interroge : demande une question de relance sur les derniers échanges.
+ * Renvoie { question, model } ou null (pas de serveur, lenteur, erreur) :
+ * le détective pose alors la question prévue.
+ */
+export async function requestFollowUp(answers, { lang = 'fr' } = {}) {
+  if (!answers.length || !canCallApi()) return null;
+  try {
+    const history = answers.slice(-3).map((a) => ({
+      question: a.question || translate(lang, `questions.${a.qid}`),
+      text: a.text,
+    }));
+    const remote = await post('/api/question', { lang, history }, 5000);
+    const question = typeof remote.question === 'string' ? remote.question.trim() : '';
+    if (question.length < 8) throw new Error('Question invalide');
+    return { question: question.slice(0, 240), model: remote.model || 'gemini' };
+  } catch (error) {
+    if (isBackendEnabled) console.warn('[chatboot] relance indisponible, question prévue utilisée :', error);
+    return null;
   }
 }
