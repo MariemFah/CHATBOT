@@ -1,0 +1,911 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------- Paquets ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% français : french.ldf si disponible (Overleaf, TeX Live complet), sinon la locale « ini » de babel
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage[provide=*,french]{babel}}
+\providecommand{\og}{\guillemotleft}
+\providecommand{\fg}{\guillemotright}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Couleurs du projet ----------
+\definecolor{violet}{HTML}{6D28D9}
+\definecolor{violetclair}{HTML}{EDE5FF}
+\definecolor{cyan}{HTML}{0891B2}
+\definecolor{corail}{HTML}{E8553F}
+\definecolor{jaune}{HTML}{FFFBEA}
+\definecolor{encre}{HTML}{1F1B3D}
+\definecolor{gris}{HTML}{6B6790}
+
+% ---------- Mise en page ----------
+\titleformat{\chapter}[hang]{\Huge\bfseries\color{violet}}{\thechapter}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\titleformat{\section}{\Large\bfseries\color{encre}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{violet}}{\thesubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Chatboot -- Détecteur Humain / IA}
+\fancyhead[R]{\small\color{gris}Nuit de l'Info 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=2pt}
+\captionsetup{font=small,labelfont={bf,color=violet}}
+
+% ---------- Code ----------
+\lstdefinelanguage{JavaScript}{
+  keywords={const,let,var,function,return,if,else,for,of,new,true,false,null,typeof,break},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+\lstset{
+  language=JavaScript,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{violet}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  stringstyle=\color{cyan},
+  backgroundcolor=\color{violetclair!40},
+  frame=single,
+  rulecolor=\color{violetclair},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gris},
+  tabsize=2,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c{c}}}1
+           {ù}{{\`u}}1 {û}{{\^u}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {É}{{\'E}}1 {À}{{\`A}}1 {Ý}{{\'Y}}1 {ÿ}{{\"y}}1
+           {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {—}{{---}}1 {’}{{'}}1
+}
+
+\newcommand{\capture}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#2\linewidth]{images/#1}
+    \caption{#3}
+  \end{figure}}
+
+% =====================================================================
+\begin{document}
+
+% ---------- Page de titre ----------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\color{violet}\rule{\linewidth}{1.5pt}}\\[0.8cm]
+  {\fontsize{40}{48}\selectfont\bfseries\color{violet} Chatboot}\\[0.3cm]
+  {\LARGE\color{encre} Le détective qui devine si vous êtes\\ un humain ou une intelligence artificielle}\\[0.6cm]
+  {\color{violet}\rule{\linewidth}{1.5pt}}\\[1cm]
+
+  \includegraphics[width=0.85\linewidth]{images/01-accueil.png}\\[1cm]
+
+  {\Large Rapport de projet}\\[0.3cm]
+  {\large Nuit de l'Info 2026 -- Défi \og To IA or not to BE \fg{}}\\[0.2cm]
+  {\large Proposé par Deliwrapp \& Co / CESI Lyon}\\[1.2cm]
+
+  \begin{tabular}{rl}
+    \textbf{Réalisé par :} & \textit{(nom de l'équipe et des membres)}\\
+    \textbf{Date :} & 4 décembre 2026\\
+    \textbf{Technologies :} & HTML5, CSS3, JavaScript\\
+  \end{tabular}
+  \vfill
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% =====================================================================
+\chapter{Introduction}
+
+\section{Contexte : la Nuit de l'Info}
+La Nuit de l'Info est une compétition nationale où des équipes d'étudiants développent une application web en une seule nuit, du coucher au lever du soleil. Des entreprises et des écoles proposent des \emph{défis} qui viennent s'ajouter au sujet principal.
+
+Ce projet répond au défi \textbf{\og To IA or not to BE \fg{}}, proposé par \textbf{Deliwrapp \& Co} et le \textbf{CESI Lyon}.
+
+\section{Le défi \og To IA or not to BE \fg{}}
+Le défi demande de créer un \textbf{chatbot détective} capable de mener une conversation avec un visiteur pour essayer de deviner si ses réponses viennent d'un \textbf{être humain} ou d'une \textbf{intelligence artificielle}.
+
+Le visiteur participe à un interrogatoire interactif : le détective pose des questions, analyse les réponses, recherche des indices de comportement, puis rend un verdict. L'expérience doit être \textbf{amusante, originale, immersive et intuitive}.
+
+\section{Présentation de Chatboot}
+\textbf{Chatboot} est la réponse à ce défi. C'est une application web qui s'ouvre directement dans un navigateur, sans installation. Un petit robot détective accueille le visiteur, lui pose entre 5 et 8 questions, commente chaque réponse, puis affiche un verdict :
+\begin{itemize}
+  \item \textcolor{cyan}{\textbf{HUMAIN}},
+  \item \textcolor{corail}{\textbf{INTELLIGENCE ARTIFICIELLE}},
+  \item \textcolor{violet}{\textbf{INCERTAIN}}.
+\end{itemize}
+Le verdict s'appuie sur un \textbf{jeu de données} (dataset) de réponses humaines et de réponses d'IA, et sur quelques indices de comportement : le temps de réponse, le copier-coller et les corrections pendant la saisie. Une fois le site en ligne, Chatboot peut aussi demander l'avis de \textbf{Jev}, un modèle d'IA de décision de la société TypeSafe (chapitre~\ref{chap:jev}).
+
+% =====================================================================
+\chapter{Objectifs du programme}
+
+\section{Objectif principal}
+Proposer un \textbf{jeu d'enquête} dans lequel un détective virtuel essaie de distinguer un humain d'une IA, à partir d'une courte conversation, et explique son raisonnement de façon honnête et ludique.
+
+\section{Objectifs fonctionnels}
+\begin{itemize}
+  \item Mener une conversation avec des questions variées, tirées au hasard.
+  \item Enregistrer chaque réponse avec ses informations de comportement : durée, collage, corrections.
+  \item Comparer les réponses à un dataset d'exemples étiquetés \og humain \fg{} ou \og IA \fg{}.
+  \item Calculer un \textbf{score de suspicion} entre 0 et 100\,\%.
+  \item Afficher un verdict détaillé : indices, contradictions, raisonnement et limites.
+  \item Permettre de quitter l'interrogatoire à tout moment (verdict anticipé) et de recommencer.
+  \item Proposer l'interface en \textbf{français} et en \textbf{anglais}.
+\end{itemize}
+
+\section{Objectifs d'expérience utilisateur}
+\begin{itemize}
+  \item Une interface \textbf{moderne et attachante}, différente d'un chatbot classique : robot détective, couleurs violettes, formes arrondies.
+  \item Une \textbf{barre d'étapes} qui montre toujours où l'on en est (question 1, 2, 3\ldots{} puis résultat).
+  \item Des \textbf{réponses rapides} sous forme de boutons pour certaines questions (\og Pour / Contre \fg{}, \og Oui / Non \fg{}).
+  \item Un affichage \textbf{responsive} : ordinateur, tablette et téléphone.
+\end{itemize}
+
+\section{Objectif pédagogique et éthique}
+Le programme montre qu'il est \textbf{difficile} de reconnaître une IA à partir de quelques phrases. Le temps de réponse et le copier-coller ne sont que des \textbf{indices faibles}, jamais des preuves. Le verdict est donc toujours présenté comme une \textbf{estimation ludique}.
+
+% =====================================================================
+\chapter{Cahier des charges}
+
+Le tableau~\ref{tab:cdc} reprend les exigences du sujet et indique comment chacune est réalisée dans la version finale.
+
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.6cm}X c}
+\toprule
+\textbf{Exigence} & \textbf{Réalisation dans Chatboot} & \textbf{État}\\
+\midrule
+En-tête avec logo et nom & Logo \og bulle de discussion \fg{}, titre \og Chatboot \fg{}, sous-titre \og Humain ou IA ? \fg{} & \checkmark\\
+Badge \og détective actif \fg{} & Pastille verte \og Détective actif \fg{}, rouge \og Enquête close \fg{} à la fin & \checkmark\\
+Sélecteur FR / EN & Deux boutons arrondis, tous les textes sont traduits & \checkmark\\
+Aucun bouton \og Back \fg{} & Aucun bouton de retour & \checkmark\\
+5 à 8 réponses, 6 par défaut & Menu \og Questions \fg{} (5 à 8), valeur 6 par défaut & \checkmark\\
+Progression animée & Barre d'étapes : terminées (\checkmark), en cours (violet), à venir & \checkmark\\
+Bulles détective violettes, visiteur cyan & Couleurs respectées & \checkmark\\
+Avatar du détective & Petit robot dessiné en SVG & \checkmark\\
+Indicateur \og réfléchit \fg{} & Trois points animés & \checkmark\\
+Horodatage, défilement automatique & \og Chatboot $\bullet$ 00:30 \fg{} sous chaque message & \checkmark\\
+Entrée / Maj + Entrée & Envoi avec Entrée, retour à la ligne avec Maj + Entrée & \checkmark\\
+Quitter / Recommencer & Liens sous la barre de saisie & \checkmark\\
+Verdict : 3 conclusions & HUMAIN, INTELLIGENCE ARTIFICIELLE, INCERTAIN & \checkmark\\
+Pourcentage de suspicion & Jauge circulaire de 0 à 100\,\% & \checkmark\\
+Indices, contradictions, raisonnement & Trois encadrés dans la carte résultat & \checkmark\\
+Message sur les limites & Phrase rappelant que c'est un jeu & \checkmark\\
+Temps de réponse, copier-coller & Mesurés pour chaque réponse (indices faibles) & \checkmark\\
+Fonctionne sans backend & 100\,\% dans le navigateur, même hors ligne & \checkmark\\
+Responsive & Une colonne sur téléphone, robot masqué & \checkmark\\
+\bottomrule
+\end{tabularx}
+\caption{Exigences du défi et réalisation}
+\label{tab:cdc}
+\end{table}
+
+\paragraph{Remarque sur l'architecture.} Le sujet suggérait une application React avec des composants séparés (\texttt{Header.jsx}, \texttt{ChatWindow.jsx}, etc.). Une première version a été réalisée en React avec Vite (voir chapitre~\ref{chap:etapes}). La version finale a été simplifiée en \textbf{HTML, CSS et JavaScript} pour qu'elle s'ouvre par un simple double-clic, sans Node.js ni \texttt{npm}. Le découpage en blocs logiques (textes, classifieur, affichage, analyse, verdict, déroulement) reste le même.
+
+% =====================================================================
+\chapter{Ressources utilisées}
+
+\section{Langages}
+\begin{table}[H]
+\centering
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Langage} & \textbf{Rôle dans le projet}\\
+\midrule
+HTML5 & Structure de la page : en-tête, barre d'étapes, carte de conversation, carte de résultat, barre de saisie. Dessins en SVG (logo, robot, avatar, vagues).\\
+CSS3 & Design : couleurs, dégradés, coins arrondis, ombres, animations (robot qui flotte, points \og réfléchit \fg{}), jauge circulaire (\texttt{conic-gradient}), adaptation au téléphone (\texttt{@media}).\\
+JavaScript (ES2020) & Logique : déroulement de la conversation, mesure du comportement, classifieur Naive Bayes, calcul du score et du verdict, traduction FR/EN.\\
+\bottomrule
+\end{tabularx}
+\caption{Langages utilisés}
+\end{table}
+
+\section{Outils}
+\begin{table}[H]
+\centering
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Outil} & \textbf{Utilisation}\\
+\midrule
+Visual Studio Code & Écriture et modification du code (extension \og Live Server \fg{} conseillée).\\
+Navigateur web & Chrome, Edge ou Firefox : exécution et test de l'application.\\
+Git et GitHub & Sauvegarde du code et travail en équipe (dépôt \texttt{25035-byte/chatboo}).\\
+Vercel & Mise en ligne gratuite du site à partir du dépôt GitHub.\\
+Node.js & Tests automatiques de la logique (simulation de parties) et mesure de la précision du classifieur.\\
+Chromium + Playwright & Tests dans un vrai navigateur et captures d'écran de ce rapport.\\
+\LaTeX{} & Rédaction de ce rapport.\\
+Claude (assistant IA) & Aide à la conception, à l'écriture du code et à la rédaction.\\
+Jev (TypeSafe AI) & Modèle de décision : probabilité qu'une réponse ait été écrite par une IA (chapitre~\ref{chap:jev}).\\
+Gemini (Google) & Écrit les questions de relance et sert de juge de secours si Jev ne répond pas.\\
+Vercel AI Gateway & Accès à Jev et à Gemini sans clé à gérer, avec des crédits prépayés.\\
+\bottomrule
+\end{tabularx}
+\caption{Outils utilisés}
+\end{table}
+
+\section{Données : le dataset}
+Le fichier \texttt{dataset.js} contient \textbf{48 exemples de réponses} étiquetées : \textbf{24 humaines} et \textbf{24 écrites dans le style d'une IA}, en français et en anglais. Ils couvrent les thèmes des questions du détective : la journée, les plats d'enfance, l'odeur de la pluie, une blague, l'ananas sur la pizza, un rêve, un calcul et l'humeur.
+
+\begin{itemize}
+  \item \textbf{Exemples humains} : phrases courtes, langage familier (\og mdr \fg{}, \og bah \fg{}, \og euh \fg{}), emojis, fautes, souvenirs personnels.
+  \item \textbf{Exemples d'IA} : phrases longues et polies, formules typiques (\og En tant qu'intelligence artificielle \fg{}, \og Il est important de noter \fg{}, \og Cependant \fg{}, \og En conclusion \fg{}), listes structurées.
+\end{itemize}
+
+Chaque équipe peut enrichir ce dataset en ajoutant des lignes de la forme :
+\begin{verbatim}
+{ label: 'human', text: '...' }
+\end{verbatim}
+
+\section{Matériel nécessaire}
+Un ordinateur ou un téléphone avec un navigateur récent suffit. L'application ne demande \textbf{aucune installation}, \textbf{aucun serveur} et \textbf{aucune connexion internet}. L'analyse par Jev est facultative : elle demande un hébergement Vercel et des crédits AI Gateway (section~\ref{sec:cout}). Aucun GPU n'est nécessaire, car les modèles tournent chez leurs fournisseurs.
+
+% =====================================================================
+\chapter{Architecture du programme}
+
+\section{Organisation des fichiers}
+\begin{verbatim}
+chatboot/
+|-- index.html    structure de la page (156 lignes)
+|-- style.css     design et responsive (277 lignes)
+|-- script.js     logique de l'application (500 lignes)
+`-- dataset.js    48 exemples humains / IA (58 lignes)
+\end{verbatim}
+Dans la version en ligne (dépôt \texttt{MariemFah/CHATBOT}), le dossier \texttt{api/} contient en plus \texttt{question.js} (relances écrites par Gemini) et \texttt{verdict.js} (décision de Jev), voir chapitre~\ref{chap:jev}.
+
+\section{Organisation de \texttt{script.js}}
+Le fichier \texttt{script.js} est découpé en 9 parties numérotées et commentées en français :
+\begin{enumerate}
+  \item \textbf{Textes FR / EN} : tous les messages, questions, réponses rapides et libellés.
+  \item \textbf{Classifieur} : découpage en mots, entraînement sur le dataset, probabilité \og IA \fg{}.
+  \item \textbf{État de la partie} : questions tirées, réponses, messages, minuteurs.
+  \item \textbf{Affichage} : barre d'étapes, messages, réponses rapides, badge, traduction.
+  \item \textbf{Analyse d'une réponse} : indices de comportement et de style, probabilité IA.
+  \item \textbf{Verdict} : score final, contradictions, conclusion.
+  \item \textbf{Déroulement} : poser une question, recevoir une réponse, terminer, recommencer.
+  \item \textbf{Boutons et clavier} : clic, Entrée, Maj + Entrée, détection du collage.
+  \item \textbf{Démarrage} : entraînement du modèle et lancement de la première enquête.
+\end{enumerate}
+
+\section{Schéma de fonctionnement}
+La figure~\ref{fig:flux} montre le chemin d'une réponse, de la saisie jusqu'au verdict.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.1cm,
+  box/.style={rectangle, rounded corners=8pt, draw=violet, fill=violetclair!60, thick, minimum width=3.3cm, minimum height=1cm, align=center, font=\small},
+  data/.style={rectangle, rounded corners=8pt, draw=cyan, fill=cyan!10, thick, minimum width=3.3cm, minimum height=1cm, align=center, font=\small},
+  res/.style={rectangle, rounded corners=8pt, draw=corail, fill=corail!10, thick, minimum width=3.3cm, minimum height=1cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=3mm]}, thick, color=encre}
+]
+  \node[box] (q) {Question du\\détective};
+  \node[box, right=of q] (s) {Réponse du visiteur\\(saisie ou bouton)};
+  \node[box, right=of s] (m) {Mesures :\\temps, collage,\\corrections};
+  \node[box, below=of s, yshift=-0.4cm] (nb) {Classifieur\\Naive Bayes\\$P(\text{IA})$};
+  \node[data, left=1.7cm of nb] (d) {Dataset\\48 exemples};
+  \node[box, below=of m, yshift=-0.4cm] (c) {Indices de\\comportement\\(faibles)};
+  \node[box, below=of nb] (sc) {Score final\\$80\,\%$ dataset + $20\,\%$ indices};
+  \node[res, below=of sc] (v) {Verdict : HUMAIN / IA / INCERTAIN\\+ indices, contradictions, raisonnement};
+
+  \draw[arr] (q) -- (s);
+  \draw[arr] (s) -- (m);
+  \draw[arr] (s) -- (nb);
+  \draw[arr] (d) -- node[above,font=\scriptsize]{entraînement} (nb);
+  \draw[arr] (m) -- (c);
+  \draw[arr] (nb) -- (sc);
+  \draw[arr] (c) |- (sc);
+  \draw[arr] (sc) -- (v);
+\end{tikzpicture}
+\caption{Chemin d'une réponse dans le programme}
+\label{fig:flux}
+\end{figure}
+
+\section{Déroulement d'une partie}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={circle, draw=violet, fill=violetclair, thick, minimum size=2.3cm, align=center, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=3mm]}, thick, color=violet}
+]
+  \node[st] (a) at (0,0) {Accueil\\du robot};
+  \node[st] (b) at (4,0) {Question\\$i$};
+  \node[st] (c) at (8,0) {Réponse +\\commentaire};
+  \node[st, fill=corail!20, draw=corail] (d) at (12,0) {Résultat};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c.north) to[bend right=35] node[above,font=\scriptsize]{$i < N$ : question suivante} (b.north);
+  \draw[arr] (c) -- node[above,font=\scriptsize,align=center]{$i = N$ ou\\\og Quitter \fg{}} (d);
+  \draw[arr] (d.south) to[bend left=22] node[below,font=\scriptsize]{Nouvelle enquête} (a.south);
+\end{tikzpicture}}
+\caption{Cycle d'une enquête}
+\end{figure}
+
+% =====================================================================
+\chapter{Étapes de création du programme}
+\label{chap:etapes}
+
+\section*{Étape 1 -- Analyse du sujet}
+Lecture du défi et rédaction d'une liste d'exigences : en-tête, progression, zone de chat, zone de saisie, carte de verdict, logique de simulation, multilingue, architecture. Ces exigences sont résumées dans le tableau~\ref{tab:cdc}.
+
+\section*{Étape 2 -- Choix du design}
+Recherche d'une identité visuelle à partir d'une maquette d'interface de chatbot (verre dépoli, halo violet), puis d'une seconde maquette plus précise : robot détective, carte centrale, réponses rapides et barre d'étapes. Palette retenue :
+\begin{itemize}
+  \item \textcolor{violet}{\textbf{violet / indigo}} pour le détective,
+  \item \textcolor{cyan}{\textbf{cyan}} pour le visiteur et les interactions,
+  \item \textcolor{corail}{\textbf{corail}} pour les alertes et le verdict \og IA \fg{},
+  \item \colorbox{jaune}{jaune doux} pour les indices.
+\end{itemize}
+
+\section*{Étape 3 -- Premier prototype en React}
+Une première version a été réalisée avec \textbf{React + Vite} et les composants demandés (\texttt{Header}, \texttt{ChatWindow}, \texttt{ChatMessage}, \texttt{ProgressBar}, \texttt{VerdictCard}, etc.), un hook \texttt{useInvestigation} et un moteur \texttt{detectiveEngine}. Ce prototype demandait Node.js et \texttt{npm} pour être lancé, ce qui s'est révélé compliqué pour l'équipe.
+
+\section*{Étape 4 -- Version simple en HTML, CSS et JavaScript}
+Pour qu'il suffise d'un double-clic pour lancer l'application, le programme a été réécrit en trois fichiers : \texttt{index.html}, \texttt{style.css} et \texttt{script.js}. Il n'utilise aucune bibliothèque et fonctionne hors ligne.
+
+\section*{Étape 5 -- Dataset et classifieur}
+Création du fichier \texttt{dataset.js} (48 exemples), puis programmation d'un classifieur \textbf{Naive Bayes} directement en JavaScript. Il est entraîné au chargement de la page (chapitre~\ref{chap:algo}).
+
+\section*{Étape 6 -- Navigation par étapes}
+Plusieurs organisations ont été essayées : pages séparées, trois colonnes, puis une \textbf{seule carte centrale}. La version finale garde une carte unique au centre, avec une \textbf{barre d'étapes} (une pastille par question et une pastille \og Résultat \fg{}).
+
+\section*{Étape 7 -- Design final}
+Intégration du robot détective dessiné en SVG, du logo, des vagues de fond, des réponses rapides (\og Pour / Contre \fg{}, \og Oui / Non \fg{}\ldots), de la barre de saisie flottante et de la carte résultat avec sa jauge circulaire.
+
+\section*{Étape 8 -- Tests}
+\begin{itemize}
+  \item \textbf{Simulations automatiques} avec Node.js : des parties complètes avec des réponses \og humaines \fg{} et des réponses \og IA \fg{}.
+  \item \textbf{Tests dans un vrai navigateur} (Chromium) : déroulement complet, passage en anglais, affichage sur téléphone et vérification de la console (aucune erreur).
+  \item \textbf{Correction} d'un défaut d'affichage repéré pendant les tests : sur téléphone, les libellés de la barre d'étapes étaient coupés.
+  \item \textbf{Mesure de la précision} du classifieur (chapitre~\ref{chap:tests}).
+\end{itemize}
+
+\section*{Étape 9 -- Mise en ligne}
+Envoi du code sur GitHub (dépôt \texttt{25035-byte/chatboo}) puis déploiement sur Vercel (section~\ref{sec:deploiement}).
+
+% =====================================================================
+\chapter{Fonctionnement détaillé}
+\label{chap:algo}
+
+\section{Les questions}
+Le détective dispose de 9 questions, plus une dernière question fixe. À chaque partie, il en tire $N-1$ au hasard ($N$ = 5 à 8, 6 par défaut), puis termine toujours par \og Êtes-vous une intelligence artificielle ? \fg{}.
+
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{c X l}
+\toprule
+\textbf{N°} & \textbf{Question} & \textbf{Réponses rapides}\\
+\midrule
+1 & Racontez-moi votre journée d'aujourd'hui. & --\\
+2 & Quel plat de votre enfance vous rend nostalgique ? & --\\
+3 & Décrivez l'odeur de la pluie. & --\\
+4 & Quelle est la dernière petite bêtise que vous avez faite ? & --\\
+5 & Racontez-moi une blague. & --\\
+6 & Ananas sur la pizza : pour ou contre ? & Pour / Contre\\
+7 & Quel est le rêve le plus étrange dont vous vous souvenez ? & --\\
+8 & Combien font $17 \times 23$ ? Sans calculatrice ! & 391 / 381 / Je ne sais pas\\
+9 & Comment vous sentez-vous en ce moment ? & Bien / Fatigué / Stressé\\
+fin & Dernière question : êtes-vous une intelligence artificielle ? & Oui / Non\\
+\bottomrule
+\end{tabularx}
+\caption{Banque de questions du détective}
+\end{table}
+
+\section{Le classifieur Naive Bayes}
+Chaque texte est découpé en \og mots \fg{} : minuscules, accents retirés, mots d'au moins deux lettres. On y ajoute des \textbf{marqueurs de style} : \texttt{\_long} (plus de 120 caractères), \texttt{\_court} (moins de 40), \texttt{\_ponctuation\_parfaite} (majuscule au début et point à la fin), \texttt{\_minuscule}, \texttt{\_emoji} et \texttt{\_liste}.
+
+Pendant l'entraînement, le programme compte combien de fois chaque mot apparaît dans les exemples humains et dans les exemples d'IA. Pour une nouvelle réponse composée des mots $w_1, \dots, w_n$, il calcule pour chaque classe $c \in \{\text{humain}, \text{IA}\}$ :
+\[
+\log P(c \mid \text{réponse}) \;\propto\; \log P(c) + \sum_{i=1}^{n} \log \frac{\text{compte}(w_i, c) + 1}{\text{total}(c) + |V|}
+\]
+où $|V|$ est la taille du vocabulaire. Le \og $+1$ \fg{} (lissage de Laplace) évite une probabilité nulle pour un mot jamais vu. On en déduit la probabilité que la réponse ressemble à une IA :
+\[
+P(\text{IA}) = \frac{1}{1 + e^{\,\log P(\text{humain}) - \log P(\text{IA})}}
+\]
+
+\section{Les indices de comportement}
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{l X c}
+\toprule
+\textbf{Indice} & \textbf{Condition} & \textbf{Poids}\\
+\midrule
+Réponse collée & Collage détecté et texte de plus de 20 caractères & $+12$ (vers IA)\\
+Frappe très rapide & Plus de 14 caractères par seconde, texte de plus de 40 caractères & $+10$ (vers IA)\\
+Corrections & Au moins 4 effacements pendant la saisie & $-6$ (vers humain)\\
+\bottomrule
+\end{tabularx}
+\caption{Indices de comportement (indices faibles)}
+\end{table}
+D'autres indices sont seulement \textbf{affichés} dans le verdict, pour l'expliquer : langage familier, emojis, style très formel, réponses très longues, réponses proches des exemples d'IA ou des exemples humains.
+
+\section{Calcul du score et du verdict}
+Pour $n$ réponses, avec $\bar{p}$ la moyenne des $P(\text{IA})$ et $\bar{b}$ la moyenne des poids de comportement :
+\[
+\text{score} = 0{,}8 \times 100\,\bar{p} \;+\; 0{,}2 \times \min\!\big(100,\ \max(0,\ 50 + 2{,}4\,\bar{b})\big)
+\]
+Le dataset compte donc pour 80\,\% et les indices faibles pour seulement 20\,\%.
+
+\paragraph{Contradictions.} Le détective signale trois situations : il \og dit ne pas être une IA \fg{} mais écrit comme une IA ; il \og dit être une IA \fg{} mais écrit comme un humain ; le style change beaucoup d'une réponse à l'autre. Chaque contradiction rapproche le score de 50\,\% (le détective devient plus prudent).
+
+\paragraph{Verdict.}
+\begin{itemize}
+  \item score $\geq 60\,\%$ $\Rightarrow$ \textcolor{corail}{\textbf{INTELLIGENCE ARTIFICIELLE}} ;
+  \item score $\leq 40\,\%$ $\Rightarrow$ \textcolor{cyan}{\textbf{HUMAIN}} ;
+  \item entre les deux, ou moins de 2 réponses $\Rightarrow$ \textcolor{violet}{\textbf{INCERTAIN}}.
+\end{itemize}
+
+% =====================================================================
+\chapter{Intégration de Jev}
+\label{chap:jev}
+
+\section{Qu'est-ce que Jev ?}
+\textbf{Jev} est un modèle d'intelligence artificielle de la société \textbf{TypeSafe AI}. C'est le premier modèle de sa famille \og System One \fg{}, conçue pour prendre des \textbf{décisions rapides et structurées} à la place d'un programme.
+
+Contrairement à un modèle de conversation comme ChatGPT ou Gemini, Jev \textbf{n'écrit pas de texte}. On lui envoie un \textbf{état} (\texttt{state}), c'est-à-dire le texte à juger, et une ou plusieurs \textbf{questions typées}. Il répond par des \textbf{probabilités}, directement utilisables par un programme.
+
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+\textbf{Type} & \textbf{Ce que fait la question} & \textbf{Réponse de Jev}\\
+\midrule
+oui / non & La proposition est-elle vraie ? & une probabilité de 0 à 1\\
+choix & Choisit une option dans une liste & l'option et la probabilité de chacune\\
+note & Note le texte sur des niveaux ordonnés & une note moyenne et des probabilités\\
+\bottomrule
+\end{tabularx}
+\caption{Les types de questions de Jev}
+\end{table}
+
+\section{Pourquoi Jev pour Chatboot ?}
+La question du détective, \og cette réponse a-t-elle été écrite par une IA ? \fg{}, est exactement une question oui / non. Jev renvoie donc directement le nombre dont la jauge de suspicion a besoin, au lieu d'un paragraphe à interpréter :
+\begin{itemize}
+  \item proche de \textbf{1} : la réponse ressemble à un texte d'IA ;
+  \item proche de \textbf{0} : la réponse ressemble à un texte humain ;
+  \item autour de \textbf{0{,}5} : Jev hésite, ce qui correspond bien au verdict \og INCERTAIN \fg{}.
+\end{itemize}
+
+\section{Le rôle de chaque IA}
+Dans la version en ligne du projet (dépôt GitHub \texttt{MariemFah/CHATBOT}), trois éléments travaillent ensemble :
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+\textbf{Rôle} & \textbf{Qui} & \textbf{Fichier}\\
+\midrule
+Interroger & \textbf{Gemini} (\texttt{google/gemini-2.5-flash-lite}) écrit des questions de relance à partir de la réponse précédente & \texttt{api/question.js}\\
+Décider & \textbf{Jev} (\texttt{typesafe-ai/jev}) donne la probabilité \og écrit par une IA \fg{} pour chaque réponse & \texttt{api/verdict.js}\\
+Observer & L'analyse locale mesure la vitesse de frappe, le copier-coller, les corrections et le style & navigateur\\
+\bottomrule
+\end{tabularx}
+\caption{Gemini interroge, Jev décide}
+\end{table}
+
+\section{Comment Jev est connecté}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.9cm and 2.4cm,
+  box/.style={rectangle, rounded corners=8pt, draw=violet, fill=violetclair!60, thick, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small},
+  jev/.style={rectangle, rounded corners=8pt, draw=cyan, fill=cyan!10, thick, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small},
+  sec/.style={rectangle, rounded corners=8pt, draw=corail, fill=corail!10, thick, dashed, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=3mm]}, thick, color=encre}
+]
+  \node[box] (nav) {Navigateur\\(analyse locale)};
+  \node[box, right=of nav] (fn) {Fonction Vercel\\\texttt{/api/verdict}};
+  \node[box, right=of fn] (gw) {Vercel\\AI Gateway};
+  \node[jev, right=of gw] (jev) {\textbf{Jev}\\\texttt{typesafe-ai/jev}};
+  \node[sec, below=of gw] (gem) {Secours :\\Gemini juge};
+
+  \draw[arr] (nav) -- node[above,font=\scriptsize]{réponses} (fn);
+  \draw[arr] (fn) -- (gw);
+  \draw[arr] (gw) -- node[above,font=\scriptsize]{1 question} node[below,font=\scriptsize]{par réponse} (jev);
+  \draw[arr, dashed] (gw) -- node[right,font=\scriptsize]{si Jev échoue} (gem);
+  \draw[arr] (jev.north) to[bend right=18] node[above,font=\scriptsize]{probabilités de 0 à 1} (nav.north);
+\end{tikzpicture}}
+\caption{Chemin d'une décision avec Jev}
+\end{figure}
+
+\begin{enumerate}
+  \item À la fin de l'interrogatoire, le navigateur envoie les questions et les réponses à la fonction serveur \texttt{api/verdict.js}, hébergée sur Vercel.
+  \item Pour chaque réponse, la fonction pose à Jev la question oui / non : \og La réponse a été écrite par une intelligence artificielle plutôt que tapée spontanément par un humain. \fg{} Les questions partent en parallèle.
+  \item Si Jev refuse de juger une réponse, celle-ci compte comme neutre (0{,}5) au lieu d'annuler la décision.
+  \item Le navigateur combine les deux avis :
+  \[
+  \text{suspicion finale} = 0{,}6 \times \text{avis de Jev} + 0{,}4 \times \text{analyse locale}
+  \]
+  \item La carte du verdict affiche la probabilité donnée par Jev pour chaque réponse.
+\end{enumerate}
+
+\section{Fiabilité : aucun point de blocage}
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{X l}
+\toprule
+\textbf{Panne} & \textbf{Ce qui se passe}\\
+\midrule
+Jev indisponible & Gemini juge toute la conversation en un seul appel\\
+Jev et Gemini indisponibles & L'analyse locale seule donne le verdict\\
+Site ouvert sans serveur (fichier local) & Questions prévues et analyse locale\\
+\bottomrule
+\end{tabularx}
+\caption{Solutions de repli (8 secondes au total côté serveur, secours compris)}
+\end{table}
+
+\section{Accès, crédits et coût}
+\label{sec:cout}
+Jev est appelé par l'intermédiaire de \textbf{Vercel AI Gateway} :
+\begin{itemize}
+  \item \textbf{aucune clé à gérer} : une fois le site déployé sur Vercel, les fonctions s'authentifient automatiquement ;
+  \item \textbf{Jev n'est pas gratuit} : il ne fait pas partie du niveau gratuit d'AI Gateway. Il faut acheter des \textbf{crédits prépayés} (onglet \textbf{AI Gateway $\rightarrow$ Credits}). L'équipe a acheté 10\,\$ de crédits ;
+  \item \textbf{autre possibilité} : avec une variable \texttt{TYPESAFE\_API\_KEY}, Jev est appelé directement par l'API de TypeSafe (\url{https://api.typesafe.ai/v1/systemone}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabular}{l r}
+\toprule
+\textbf{Élément} & \textbf{Valeur}\\
+\midrule
+Prix de Jev (tokens en entrée) & 0,042\,\$ par million\\
+Prix de Jev (tokens en sortie) & gratuit\\
+Coût mesuré d'une partie (décision Jev) & environ 0,0001\,\$\\
+Coût de tous les tests de l'équipe (Jev + Gemini) & environ 0,0012\,\$\\
+\bottomrule
+\end{tabular}
+\caption{Coût de Jev, mesuré par l'équipe sur Vercel AI Gateway}
+\end{table}
+Avec ces chiffres, 10\,\$ de crédits suffisent pour environ \textbf{100\,000 parties} : le coût est négligeable pour la semaine d'évaluation par le jury.
+
+\section{Mise en ligne et vérification}
+\begin{enumerate}
+  \item Importer le dépôt sur Vercel (framework \textbf{Vite}, Node.js 22 ou plus), puis \textbf{Deploy}.
+  \item Acheter des crédits dans \textbf{AI Gateway $\rightarrow$ Credits}.
+  \item Vérifier que Jev répond :
+\begin{lstlisting}[language={}]
+curl -X POST https://<votre-site>/api/verdict \
+  -H 'content-type: application/json' \
+  -d '{"lang":"fr","answers":[{"question":"Test","text":"bonjour"}]}'
+# attendu : {"scores":[...],"model":"typesafe-ai/jev"}
+\end{lstlisting}
+  Une réponse \texttt{502} signifie que le modèle est injoignable (voir les journaux de la fonction sur Vercel).
+\end{enumerate}
+Variables facultatives : \texttt{USE\_JEV=0} (Gemini juge directement, sans Jev), \texttt{JEV\_MODEL}, \texttt{JUGE\_MODEL}, \texttt{QUESTION\_MODEL}, \texttt{TYPESAFE\_API\_KEY}.
+
+\section{Limites de Jev}
+\begin{itemize}
+  \item Jev renvoie des \textbf{probabilités}, pas d'explication écrite : le raisonnement affiché reste celui de Chatboot.
+  \item Une probabilité est fiable \textbf{en moyenne sur beaucoup de réponses}, pas pour une seule. Le verdict reste donc une \textbf{estimation ludique}.
+  \item Comme tout détecteur, Jev peut être trompé par une IA qui imite un humain.
+  \item Les réponses de la partie sont envoyées à des services en ligne (Vercel, TypeSafe, Google) pour être analysées : il faut en informer les joueurs.
+\end{itemize}
+
+% =====================================================================
+\chapter{Interface : captures d'écran}
+
+\capture{01-accueil.png}{0.95}{Début de l'enquête : le robot se présente et pose la première question. La barre d'étapes indique \og Question 1 \fg{}.}
+
+\capture{03-reponses-rapides.png}{0.95}{Conversation en cours (question 3) : bulles violettes du détective, bulle cyan du visiteur, commentaire du détective et boutons de réponse rapide.}
+
+\capture{04-resultat-humain.png}{0.95}{Résultat d'une partie avec des réponses spontanées : verdict HUMAIN (11\,\%).}
+
+\capture{05-resultat-ia.png}{0.95}{Résultat d'une partie avec des réponses de style IA : verdict INTELLIGENCE ARTIFICIELLE (86\,\%) et contradiction détectée.}
+
+\capture{06-anglais.png}{0.95}{Interface en anglais après un clic sur \og EN \fg{}.}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.36\linewidth]{images/07-mobile.png}
+  \caption{Affichage sur téléphone (largeur 390 pixels).}
+\end{figure}
+
+% =====================================================================
+\chapter{Tests et résultats}
+\label{chap:tests}
+
+\section{Parties de test}
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{X c c}
+\toprule
+\textbf{Scénario} & \textbf{Verdict obtenu} & \textbf{Score}\\
+\midrule
+Réponses spontanées (\og bah rien de spécial mdr \fg{}, emojis\ldots), tapées au clavier & HUMAIN & 11\,\%\\
+Réponses formelles (\og En tant qu'intelligence artificielle\ldots \fg{}, \og Cependant \fg{}\ldots) & IA & 86\,\%\\
+Changement de langue pendant la partie & Textes traduits & --\\
+Affichage sur téléphone & Correct, sans débordement & --\\
+Console du navigateur & Aucune erreur & --\\
+\bottomrule
+\end{tabularx}
+\caption{Résultats des tests dans un navigateur}
+\end{table}
+
+\section{Précision du classifieur}
+La précision a été mesurée par \textbf{validation croisée \og leave-one-out \fg{}} : on retire un exemple, on entraîne le modèle sur les 47 autres, puis on lui demande de classer l'exemple retiré. On recommence pour chacun des 48 exemples.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c c}
+\toprule
+ & \textbf{Prédit humain} & \textbf{Prédit IA}\\
+\midrule
+\textbf{Vraiment humain} & 24 & 0\\
+\textbf{Vraiment IA} & 1 & 23\\
+\bottomrule
+\end{tabular}
+\caption{Matrice de confusion (validation leave-one-out)}
+\end{table}
+
+\textbf{Résultat : 47 bonnes réponses sur 48, soit 97,9\,\%.}
+
+Ce chiffre est élevé parce que les exemples du dataset sont très typés : un humain très familier face à une IA très formelle. Avec de vrais visiteurs, qui peuvent écrire de façon soignée ou demander à une IA d'imiter un humain, la précision sera nettement plus faible. C'est pourquoi le verdict reste présenté comme une estimation.
+
+% =====================================================================
+\chapter{Limites et éthique}
+\begin{itemize}
+  \item \textbf{Petit dataset} : 48 exemples ne représentent pas toute la variété des façons d'écrire.
+  \item \textbf{Indices faibles} : un humain peut copier-coller ou taper vite ; une IA peut être utilisée en recopiant sa réponse lentement. Ces indices ne pèsent donc que 20\,\% du score.
+  \item \textbf{Imitation} : une IA à qui l'on demande d'écrire \og comme un humain \fg{} (fautes, \og mdr \fg{}, emojis) peut tromper le détective.
+  \item \textbf{Biais} : une personne qui écrit naturellement de façon très soignée (ou dans une langue qu'elle maîtrise moins) risque d'être classée \og IA \fg{} à tort.
+  \item \textbf{Vie privée} : sans Jev, aucune donnée n'est envoyée sur internet. Avec Jev, les réponses de la partie sont transmises à TypeSafe pour être analysées ; il faut donc en informer les joueurs.
+\end{itemize}
+Pour toutes ces raisons, le programme affiche toujours un message rappelant que le verdict est un \textbf{jeu}, pas une preuve.
+
+% =====================================================================
+\chapter{Améliorations possibles}
+\begin{itemize}
+  \item \textbf{Agrandir le dataset} avec de vraies réponses collectées (avec accord) et des réponses générées par plusieurs IA.
+  \item \textbf{Mieux exploiter Jev} : ajouter une question \texttt{choice} (\og humain / IA / incertain \fg{}) ou \texttt{score}, et régler la part de Jev (60\,\%) à partir de vraies parties.
+  \item \textbf{Questions dynamiques} : choisir la question suivante selon les réponses précédentes.
+  \item \textbf{Mode défi} : deux joueurs, l'un répond lui-même, l'autre avec une IA, et le détective doit trouver lequel est lequel.
+  \item \textbf{Historique} des parties et statistiques de réussite du détective.
+  \item \textbf{Accessibilité} : lecture vocale des questions, contraste renforcé.
+  \item \textbf{Retour à React} avec les composants du prototype, si l'équipe veut faire évoluer le projet.
+\end{itemize}
+
+% =====================================================================
+\chapter{Utilisation et mise en ligne}
+
+\section{Lancer l'application}
+\begin{enumerate}
+  \item Télécharger le dossier \texttt{chatboot} (ou décompresser \texttt{chatboot-final.zip}).
+  \item Double-cliquer sur \texttt{index.html} : l'application s'ouvre dans le navigateur.
+\end{enumerate}
+Aucune installation ni connexion internet n'est nécessaire.
+
+\section{Jouer}
+\begin{enumerate}
+  \item Lire le message de bienvenue du détective.
+  \item Répondre à chaque question dans la barre du bas (Entrée pour envoyer, Maj + Entrée pour aller à la ligne) ou cliquer sur une réponse rapide.
+  \item Suivre l'avancement grâce à la barre d'étapes.
+  \item Lire le verdict, puis cliquer sur \og Nouvelle enquête \fg{} pour rejouer.
+\end{enumerate}
+
+\section{Modifier l'application}
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{violetclair!35}{white}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Pour changer\ldots} & \textbf{Fichier et endroit}\\
+\midrule
+Les questions et les textes & \texttt{script.js}, partie 1 \og Textes FR / EN \fg{}\\
+Les réponses rapides & \texttt{script.js}, objet \texttt{quick}\\
+Les exemples du dataset & \texttt{dataset.js}\\
+Les couleurs & \texttt{style.css} (violet \texttt{\#6D28D9}, cyan \texttt{\#0891B2})\\
+Les seuils du verdict & \texttt{script.js}, fonction \texttt{calculerVerdict} (60 et 40)\\
+Le titre & \texttt{index.html} (balise \texttt{<title>} et \texttt{brand-name})\\
+L'appel à Jev & \texttt{api/verdict.js} (dépôt en ligne)\\
+\bottomrule
+\end{tabularx}
+\caption{Où modifier le programme}
+\end{table}
+
+\section{Mettre en ligne}
+\label{sec:deploiement}
+\begin{enumerate}
+  \item Sur GitHub, ouvrir le dépôt, cliquer sur \textbf{Add file $\rightarrow$ Upload files}, glisser les 4 fichiers, puis \textbf{Commit changes}.
+  \item Sur Vercel, cliquer sur \textbf{Add New $\rightarrow$ Project} et importer le dépôt.
+  \item Choisir le framework \textbf{Other}, laisser la commande de build vide, puis \textbf{Deploy}.
+  \item Pour activer Jev : acheter des crédits dans \textbf{AI Gateway $\rightarrow$ Credits} (section~\ref{sec:cout}).
+  \item Le site est en ligne à une adresse du type \texttt{https://chatboo.vercel.app}.
+\end{enumerate}
+
+% =====================================================================
+\chapter{Conclusion}
+Chatboot répond au défi \og To IA or not to BE \fg{} avec un petit détective attachant qui mène l'enquête, commente les réponses et rend un verdict argumenté. Le programme associe un \textbf{dataset} et un \textbf{classifieur Naive Bayes} écrit à la main à des \textbf{indices de comportement}, tout en restant honnête sur ses limites.
+
+Techniquement, il tient en quelques fichiers (environ 1\,100 lignes), fonctionne hors ligne dans n'importe quel navigateur, en français et en anglais, sur ordinateur comme sur téléphone. Une fois en ligne, il peut en plus s'appuyer sur le modèle de décision \textbf{Jev}, sans changer d'interface.
+
+Ce projet montre surtout qu'il est \textbf{très difficile de distinguer un humain d'une IA} à partir de quelques phrases. C'est justement ce que le détective rappelle à la fin de chaque enquête.
+
+% =====================================================================
+\appendix
+\chapter{Extraits de code}
+
+\section{Dataset (extrait de \texttt{dataset.js})}
+\begin{lstlisting}
+// ===== chatboot - dataset d'entraînement =====
+// Exemples de réponses étiquetées "human" (humain) ou "ai" (intelligence artificielle).
+// Le détective s'en sert pour comparer vos réponses (classifieur Naive Bayes dans script.js).
+// Vous pouvez ajouter vos propres exemples : { text: '...', label: 'human' } ou { text: '...', label: 'ai' }.
+
+const DATASET = [
+  // ---------- Réponses HUMAINES ----------
+  { label: 'human', text: 'bah ce matin j\'ai raté mon bus mdr, j\'suis arrivé en retard' },
+  { label: 'human', text: 'les crêpes de ma grand-mère, trop bonnes ' },
+  // ...
+
+  // ---------- Réponses d'IA ----------
+  { label: 'ai', text: 'En tant qu\'intelligence artificielle, je n\'ai pas de journée à proprement parler, mais je peux vous aider.' },
+  // ...
+];
+\end{lstlisting}
+
+\section{Classifieur Naive Bayes}
+\begin{lstlisting}
+function decouper(texte) {
+  const t = texte.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const mots = t.split(/[^a-z0-9]+/).filter((m) => m.length >= 2);
+  // indices de style ajoutés comme des "mots" spéciaux
+  if (texte.length > 120) mots.push('_long');
+  if (texte.length < 40) mots.push('_court');
+  if (/^[A-ZÀ-Ý]/.test(texte) && /[.!?]$/.test(texte.trim())) mots.push('_ponctuation_parfaite');
+  if (/^[a-zà-ÿ]/.test(texte)) mots.push('_minuscule');
+  if (/[\u{1F300}-\u{1FAFF}-]/u.test(texte)) mots.push('_emoji');
+  if (/(^|\s)\d+[.)]\s/.test(texte)) mots.push('_liste');
+  return mots;
+}
+
+const modele = { human: { docs: 0, mots: {}, total: 0 }, ai: { docs: 0, mots: {}, total: 0 }, vocab: new Set() };
+
+function entrainer() {
+  DATASET.forEach(({ text, label }) => {
+    const c = modele[label];
+    c.docs++;
+    decouper(text).forEach((m) => {
+      c.mots[m] = (c.mots[m] || 0) + 1;
+      c.total++;
+      modele.vocab.add(m);
+    });
+  });
+}
+
+/** Renvoie la probabilité (0 à 1) que le texte ressemble à une réponse d'IA. */
+function probabiliteIA(texte) {
+  const V = modele.vocab.size;
+  const nbDocs = modele.human.docs + modele.ai.docs;
+  const score = (c) =>
+    decouper(texte).reduce(
+      (s, m) => s + Math.log(((c.mots[m] || 0) + 1) / (c.total + V)),
+      Math.log(c.docs / nbDocs)
+    );
+  const diff = score(modele.human) - score(modele.ai);
+  return 1 / (1 + Math.exp(Math.max(-30, Math.min(30, diff))));
+}
+\end{lstlisting}
+
+\section{Analyse d'une réponse}
+\begin{lstlisting}
+function analyser(texte, temps, aEteColle, nbCorrections) {
+  const t = texte.toLowerCase();
+  const indices = [];
+  let comportement = 0; // indices faibles : positif = IA, négatif = humain
+
+  if (aEteColle && texte.length > 20) { indices.push('pasted'); comportement += 12; }
+  else if (texte.length > 40 && texte.length / Math.max(temps, 0.5) > 14) { indices.push('fast'); comportement += 10; }
+  if (nbCorrections >= 4 && !aEteColle) { indices.push('fixes'); comportement -= 6; }
+  if (/\b(mdr|lol|ptdr|ouais|bah|genre|euh|bof|haha|tkt|jsp|idk|yeah|nah|lmao|um)\b/.test(t)) indices.push('slang');
+  if (/[\u{1F300}-\u{1FAFF}-]/u.test(texte)) indices.push('emoji');
+  if (/cependant|en conclusion|il est important|en tant qu|however|in conclusion|it is important|as an ai|furthermore/.test(t)) indices.push('formal');
+  if (texte.length > 300) indices.push('long');
+
+  const pIA = probabiliteIA(texte);
+  if (pIA >= 0.65) indices.push('aiLike');
+  if (pIA <= 0.35) indices.push('humanLike');
+
+  return { pIA, comportement, indices };
+}
+
+function commentaire(a) {
+  const ordre = ['pasted', 'fast', 'aiLike', 'fixes', 'humanLike'];
+  return ordre.find((i) => a.indices.includes(i)) || 'neutral';
+}
+\end{lstlisting}
+
+\section{Calcul du verdict}
+\begin{lstlisting}
+function calculerVerdict() {
+  const n = reponses.length;
+  const moyennePIA = n ? reponses.reduce((s, r) => s + r.pIA, 0) / n : 0.5;
+  const moyenneComportement = n ? reponses.reduce((s, r) => s + r.comportement, 0) / n : 0;
+
+  // 80 % dataset + 20 % indices de comportement (faibles)
+  let score = moyennePIA * 100 * 0.8 + Math.min(100, Math.max(0, 50 + moyenneComportement * 2.4)) * 0.2;
+
+  const contra = [];
+  const derniere = reponses.find((r) => r.derniere);
+  const autres = reponses.filter((r) => !r.derniere);
+  const pAutres = autres.length ? autres.reduce((s, r) => s + r.pIA, 0) / autres.length : 0.5;
+  if (derniere && autres.length >= 2) {
+    if (/^(non|no|nope|nan)/i.test(derniere.texte.trim()) && pAutres >= 0.65) contra.push('denies');
+    if (/^(oui|yes|yep|bien sûr|of course)/i.test(derniere.texte.trim()) && pAutres <= 0.35) contra.push('admits');
+  }
+  if (reponses.filter((r) => r.pIA >= 0.7).length >= 2 && reponses.filter((r) => r.pIA <= 0.3).length >= 2) contra.push('mixed');
+  if (contra.length) score += (50 - score) * 0.2 * contra.length;
+
+  score = Math.round(Math.min(97, Math.max(3, score)));
+  let verdict = 'UNCERTAIN';
+  if (n >= 2 && score >= 60) verdict = 'AI';
+  if (n >= 2 && score <= 40) verdict = 'HUMAN';
+
+  return { verdict, score, indices: [...new Set(reponses.flatMap((r) => r.indices))], contra, peu: n < 2 };
+}
+\end{lstlisting}
+
+\section{Appel de Jev (\texttt{api/verdict.js})}
+\begin{lstlisting}
+async function jevViaGateway(question, reponse, lang, limite) {
+  const model = process.env.JEV_MODEL || 'typesafe-ai/jev';
+  try {
+    const resultat = await decide({
+      model,
+      state: etat(question, reponse),
+      questions: { ecrit_par_ia: { type: 'boolean', instructions: CONSIGNE[lang] } },
+      maxRetries: 1,
+      abortSignal: limite,
+    });
+    return { p: borner(resultat.answers.ecrit_par_ia.probability), model: resultat.response?.modelId || model };
+  } catch (e) {
+    // Si Jev refuse de juger cette réponse, on reste neutre au lieu de tout abandonner.
+    if (RefusJev.isInstance(e)) return { p: 0.5, model };
+    throw e;
+  }
+}
+\end{lstlisting}
+
+\end{document}
